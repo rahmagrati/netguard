@@ -7,3 +7,6 @@ netguard
 # Editor files
 .vscode/
 *.swp
+
+# Report made by the program
+report.txt

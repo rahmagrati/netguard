@@ -10,3 +10,8 @@ netguard
 
 # Report made by the program
 report.txt
+
+# Built test program and files made by the program
+run_tests
+my_traffic.pcap
+tests/tmp_test.pcap

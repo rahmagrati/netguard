@@ -5,22 +5,23 @@ SUP'COM project, "Atelier de programmation C".
 
 ## What does it do?
 
-NETGUARD looks at network traffic and warns you when something looks like an attack.
-It works in 5 steps:
+NETGUARD is like a security guard at the door of your computer.
+It looks at the network traffic and warns you when something looks like an attack.
 
 **watch → note → count → alert → show**
 
-1. **Watch**: read the packets from a text file (later: live from the network).
-2. **Note**: save each packet in memory.
-3. **Count**: for each computer, count how many ports it tried, how many SYN and UDP packets it sent.
-4. **Alert**: if a count goes over a limit, raise an alert.
-5. **Show**: a menu to see the packets, the alerts, the statistics, and save a report.
+1. **Watch**: get the packets, from 4 possible places:
+   a text file, a Wireshark file, your real network (live), or fake traffic (simulation).
+2. **Note**: keep every packet in memory.
+3. **Count**: for each computer, count what it did during the last 5 seconds.
+4. **Alert**: if a count is too high, raise an alert (LOW, MEDIUM or HIGH).
+5. **Show**: a menu to see the packets, the alerts, search, statistics, and save a report.
 
 ## How to run it (step by step)
 
-You need **gcc** installed (on Windows: MSYS2 or MinGW).
+You need **gcc** (on Windows: MSYS2 or MinGW).
 
-1. Open a terminal (PowerShell) in the `netguard` folder.
+1. Open PowerShell in the `netguard` folder.
 2. Compile (turn the C code into a program):
 
    ```
@@ -33,59 +34,125 @@ You need **gcc** installed (on Windows: MSYS2 or MinGW).
    ./netguard
    ```
 
-4. In the menu, type `1` then press **Enter** twice. This loads the sample file `data/test1.txt`.
-   You should see: `340 packets loaded, 3 alert(s) found.`
-5. Type `3` to see the alerts:
+4. Type `1`, then press **Enter** (this loads the sample file `data/test1.txt`).
+   You should see: `662 packets loaded, 6 alert(s) found.`
+5. Type `6` to see the alerts:
 
    ```
-   [ALERT] PORT SCAN from 192.168.1.66    : tried 30 different ports
-   [ALERT] SYN FLOOD from 172.16.0.99     : sent 120 packets
-   [ALERT] UDP FLOOD from 10.10.10.50     : sent 150 packets
+   [MEDIUM] at   12.00s  PORT SCAN      192.168.1.66 -> 10.0.0.5        : 30 different ports
+   [MEDIUM] at   14.00s  BAD FLAGS      192.168.1.66 -> 10.0.0.5        : 1 strange packets
+   [MEDIUM] at   21.00s  SYN FLOOD       172.16.0.99 -> 10.0.0.5        : 150 packets
+   [MEDIUM] at   31.60s  UDP FLOOD       10.10.10.50 -> 10.0.0.8        : 250 packets
+   [MEDIUM] at   41.00s  ICMP FLOOD      10.10.10.77 -> 10.0.0.5        : 80 packets
+   [HIGH  ] at   50.00s  LAND ATTACK        10.0.0.5 -> 10.0.0.5        : 1 packets to itself
    ```
 
-6. Try the other options: `2` shows all packets, `4` searches an IP (try `192.168.1.12`),
-   `5` shows statistics, `6` saves everything in `report.txt`, `0` quits.
+## The menu
 
-## The 4 roles (who wrote what)
+| Choice | What it does |
+|--------|--------------|
+| 1 | Load a **text file** written by hand (format below) |
+| 2 | Load a **Wireshark file** (`.pcap` or `.pcapng`). Try `data/sample.pcap` |
+| 3 | **Live capture**: watch your real network for N seconds, alerts appear at once |
+| 4 | **Simulation**: make fake traffic (with or without attacks) to test the detection |
+| 5 | Show the packets |
+| 6 | Show the alerts |
+| 7 | Search: by IP (3 methods + speed comparison), by port, by protocol, alerts by severity |
+| 8 | Statistics: protocols in %, top 5 IPs, top 5 ports, alerts by severity |
+| 9 | Settings: change the limits and the time window |
+| 10 | Save a full report in `report.txt` |
+| 11 | Save the packets as a `.pcap` file that you can open in Wireshark |
+| 0 | Quit |
 
-| Person | Nickname | Job | File |
-|--------|----------|-----|------|
-| Person 1 | **Eyes** | Read packets from the text file. Live capture with libpcap later. | `src/capture.c` |
-| Person 2 | **Brain** | Detection rules: port scan, SYN flood and UDP flood. | `src/detection.c` |
-| Person 3 | **Memory** | Store packets and alerts in growing arrays, search by IP. | `src/storage.c` |
-| Person 4 | **Face** | Menu, show packets and alerts, statistics, report file. | `src/display.c` |
+## The 4 ways to get packets
 
-- `src/main.c` is the starting point: it creates the lists and starts the menu.
-- `include/netguard.h` holds what everyone shares: the `Packet` and `Alert` structs,
-  the limits, and the list of all functions.
+### 1. Text file (easiest)
+Each line is one packet:
 
-**Tip for learning:** read the files in this order:
-`netguard.h` → `main.c` → `capture.c` → `storage.c` → `detection.c` → `display.c`.
-Every file has comments that explain each step.
+```
+time   src_ip       dst_ip   src_port dst_port protocol size flags
+0.250  192.168.1.10 10.0.0.5 51000    80       TCP      60   SYN
+```
+
+- `time` = seconds since the start.
+- `flags` = TCP flags joined with `+` (for example `SYN`, `ACK`, `SYN+ACK`, `FIN+PSH+URG`), or `-` if none.
+- Lines starting with `#` are comments. Open `data/test1.txt` to see an example with 6 attacks.
+
+### 2. Wireshark file
+1. In Wireshark, start a capture, then stop it.
+2. **File → Save As**, pick a name, for example `my_capture.pcapng`.
+3. In NETGUARD, choose `2` and type the full path of the file.
+
+NETGUARD reads both `.pcap` and `.pcapng`. Only IPv4 packets (TCP, UDP, ICMP) are used. Others (IPv6, ARP...) are skipped.
+
+### 3. Live capture
+NETGUARD watches your network card directly, like Wireshark.
+
+- **What you need:** Npcap. It is installed automatically with **Wireshark**, so if Wireshark works on your laptop, you are ready. (Without Wireshark: get Npcap at https://npcap.com. On Linux: `sudo apt install libpcap0.8`.)
+- Choose `3`, then pick your card in the list. **Wi-Fi** (for example "Realtek ... WiFi") or **Ethernet** is usually the right one.
+- Open a website while it watches, to make traffic.
+- If the list is empty or the card doesn't open, run PowerShell **as administrator**.
+
+**To test an attack for real**: on the same Wi-Fi, a teammate runs a port scan (for example with the free tool `nmap`: `nmap <your IP>`) against your laptop while NETGUARD watches. You should get a PORT SCAN alert. ⚠️ Only do this between your own laptops, never on someone else's computer or network.
+
+### 4. Simulation
+Choose `4` to make fake traffic: normal browsing from 5 computers, plus (if you say `y`) a port scan, a SYN flood, a UDP flood, a ping flood and some strange packets. Useful to test without a network.
 
 ## The attacks we look for
 
-The limits are in `include/netguard.h`. Change them to make NETGUARD more or less strict.
+Every computer gets counters that go back to zero every **time window** (5 seconds).
+All limits can be changed with menu `9`.
 
-| Attack | What it means | Rule |
-|--------|---------------|------|
-| **Port scan** | One computer knocks on many doors (ports) to find an open one. | more than **20** different ports from one IP |
-| **SYN flood** | One computer sends tons of "hello, let's connect" (SYN) packets to overload a server. | more than **100** SYN packets from one IP |
-| **UDP flood** | One computer sends tons of UDP packets to overload a server. | more than **100** UDP packets from one IP |
+| Attack | What it means in plain words | Rule (in 5 seconds) |
+|--------|------------------------------|---------------------|
+| **PORT SCAN** | Knocking on many doors (ports) to find an open one. | more than **20** different ports |
+| **SYN FLOOD** | Sending tons of "hello, let's connect" (SYN) to tire a server. | more than **100** SYN |
+| **UDP FLOOD** | Sending tons of UDP packets to tire a server. | more than **200** UDP |
+| **ICMP FLOOD** | Sending tons of "ping" packets. | more than **50** pings |
+| **BAD FLAGS** | TCP packets with flags that never happen normally (SYN+FIN, no flag, FIN+PSH+URG). Hackers use them to probe. | at least 1 |
+| **LAND ATTACK** | A fake packet "from" a computer "to" itself. Can crash old systems. | at least 1 |
 
-## The packet file
+**Severity:** MEDIUM when the limit is passed, HIGH when the count is more than twice the limit. LAND ATTACK is always HIGH.
 
-Each line of `data/test1.txt` is one packet:
+## The 3 search methods (menu 7)
+
+We look for all packets sent by one IP:
+
+| Method | How it works | Steps for 1 000 000 packets |
+|--------|--------------|----------------------------|
+| **Sequential** | Look at every packet, one by one. | 1 000 000 |
+| **Binary** | Sort the packets by IP once. Then open in the middle, like a dictionary, and keep the right half. | about 20 |
+| **Hash table** | A formula turns the IP into a box number. Go straight to that box. | about 1 |
+
+Choice `4` in the search menu measures the real time of each method.
+
+## The 4 roles (who owns which files)
+
+| Person | Nickname | Job | Files |
+|--------|----------|-----|-------|
+| Person 1 | **Eyes** | Get packets: text files, Wireshark files, live capture. Read the raw bytes (Ethernet → IP → TCP/UDP/ICMP). | `src/capture.c`, `src/live.c` |
+| Person 2 | **Brain** | Detection rules with time windows, anomalies, and the simulation. | `src/detection.c`, `src/simulation.c` |
+| Person 3 | **Memory** | Growing array of packets, linked list of alerts, hash table, the 3 searches. | `src/storage.c`, `src/search.c` |
+| Person 4 | **Face** | Menu, display, settings, statistics, report. | `src/display.c`, `src/stats.c` |
+
+- `src/main.c` is the starting point.
+- `include/netguard.h` is the "map": all the structures and the list of every function.
+
+**Tip for learning:** read in this order:
+`netguard.h` → `main.c` → `storage.c` → `capture.c` → `detection.c` → `search.c` → `stats.c` → `display.c` → `simulation.c` → `live.c`.
+Every file starts with an explanation, and every step has a comment.
+
+## Run the tests
+
+The tests check that everything works (28 checks: reading files, detection, Wireshark files, search, no false alarms on normal traffic).
 
 ```
-src_ip       dst_ip   src_port dst_port protocol size syn
-192.168.1.10 10.0.0.5 51000    80       TCP      60   1
+gcc -DNETGUARD_TEST src/*.c tests/test_netguard.c -o run_tests
+./run_tests
 ```
 
-- `syn` is `1` if the packet is a TCP SYN ("let's connect"), otherwise `0`.
-- Lines starting with `#` are comments.
-
-You can write your own files with the same format and load them with option `1`.
+You should see `28 passed, 0 failed`. Run them after every change.
+(If you have `make`: `make` builds the program, `make test` runs the tests.)
 
 ## Working together
 
@@ -95,14 +162,18 @@ New to Git? Read [GUIDE.md](GUIDE.md): pull → code → commit → push.
 
 ```
 netguard/
-├── include/   netguard.h (shared structs and functions)
-├── src/       main.c, capture.c, detection.c, storage.c, display.c
-└── data/      test1.txt (sample traffic with 3 attacks)
+├── include/netguard.h   shared structures and functions
+├── src/                 the code (2 files per person + main.c)
+├── tests/               automatic tests
+├── data/test1.txt       sample traffic as text (6 attacks)
+├── data/sample.pcap     the same traffic as a Wireshark file
+├── Makefile             optional, for "make"
+└── GUIDE.md             how to use Git as a team
 ```
 
-## Next steps (ideas)
+## Ideas to go further
 
-- Live capture from the network with libpcap (Person 1).
-- Detect attacks only inside a time window, for example "100 SYN in 10 seconds" (Person 2).
-- Sort the packets, or search by port (Person 3).
-- Show the top 5 busiest computers (Person 4).
+- IPv6 support (Person 1).
+- Remember which IPs already attacked and block-list them (Person 2).
+- Search by time range (Person 3).
+- Colors in the terminal, or export the alerts to CSV for Excel (Person 4).

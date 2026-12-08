@@ -1,23 +1,33 @@
 /*
  * main.c  -  starting point of NETGUARD.
  *
- * It only creates the two lists (packets and alerts),
- * gives them to the menu, and cleans up at the end.
+ * It prepares the "App" box (packets, alerts, settings, search index),
+ * gives it to the menu, and cleans everything up when the user quits.
  */
-#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 #include "../include/netguard.h"
 
+/* When we compile the tests, the tests have their own main(), so we hide this one. */
+#ifndef NETGUARD_TEST
 int main(void)
 {
-    PacketList packets;
-    AlertList  alerts;
+    /* 'static' because App contains the hash table, which is a bit big. */
+    static App app;
 
-    packet_list_init(&packets);
-    alert_list_init(&alerts);
+    srand((unsigned) time(NULL));     /* random numbers for the simulation */
 
-    run_menu(&packets, &alerts);   /* the Face takes over until the user quits */
+    packet_list_init(&app.packets);
+    alert_list_init(&app.alerts);
+    config_default(&app.config);
+    index_init(&app.index);
 
-    packet_list_free(&packets);    /* give the memory back */
-    alert_list_free(&alerts);
+    run_menu(&app);                   /* the Face takes over until the user quits */
+
+    /* give all the memory back */
+    detect_reset(&app.alerts);
+    packet_list_free(&app.packets);
+    index_free(&app.index);
     return 0;
 }
+#endif

@@ -55,6 +55,10 @@ gcc -Wall -Iinclude src/*.c -o netguard
 
 You should see: `NETGUARD is ready.`
 
+## Working together
+
+New to Git? Read [GUIDE.md](GUIDE.md): pull → code → commit → push.
+
 ## Folders
 
 ```

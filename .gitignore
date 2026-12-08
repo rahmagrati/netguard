@@ -1,0 +1,9 @@
+# Compiled files (made by gcc, no need to save them)
+*.o
+*.exe
+*.out
+netguard
+
+# Editor files
+.vscode/
+*.swp

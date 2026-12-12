@@ -130,6 +130,7 @@ int  text_to_flags(const char *text);         /* "SYN+ACK" -> FLAG_SYN|FLAG_ACK 
 /* ---------------- Person 1 "Eyes" - live.c ---------------- */
 int  live_list_interfaces(void);              /* prints them, returns how many (-1 = no Npcap) */
 int  live_capture(App *app, int interface_number, int seconds);
+int  live_get_interfaces(char names[][128], int max);   /* for the window app */
 
 /* ---------------- Person 2 "Brain" - detection.c ---------------- */
 void   config_default(Config *cfg);

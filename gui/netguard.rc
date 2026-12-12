@@ -1,0 +1,4 @@
+// Resources of the window app: the icon and the "manifest"
+// (the manifest asks Windows for the modern look and sharp text).
+1 ICON "netguard.ico"
+1 24 "netguard.manifest"

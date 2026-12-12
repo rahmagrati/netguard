@@ -8,8 +8,8 @@
 #include <time.h>
 #include "../include/netguard.h"
 
-/* When we compile the tests, the tests have their own main(), so we hide this one. */
-#ifndef NETGUARD_TEST
+/* The tests and the window app (gui/) have their own main(), so we hide this one. */
+#if !defined(NETGUARD_TEST) && !defined(NETGUARD_GUI)
 int main(void)
 {
     /* 'static' because App contains the hash table, which is a bit big. */

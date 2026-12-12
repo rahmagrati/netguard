@@ -113,6 +113,25 @@ int live_list_interfaces(void)
     return n;
 }
 
+/* Same as live_list_interfaces, but writes the names in 'names' instead of
+   printing them (used by the window app). Returns how many, or -1. */
+int live_get_interfaces(char names[][128], int max)
+{
+    if (!load_library()) return -1;
+    struct pcap_if *all, *dev;
+    char error[256];
+    if (p_findalldevs(&all, error) == -1) return -1;
+    int n = 0;
+    for (dev = all; dev != NULL && n < max; dev = dev->next) {
+        const char *text = dev->description ? dev->description : dev->name;
+        strncpy(names[n], text, 127);
+        names[n][127] = '\0';
+        n++;
+    }
+    p_freealldevs(all);
+    return n;
+}
+
 int live_capture(App *app, int interface_number, int seconds)
 {
     if (!load_library()) {

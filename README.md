@@ -17,7 +17,40 @@ It looks at the network traffic and warns you when something looks like an attac
 4. **Alert**: if a count is too high, raise an alert (LOW, MEDIUM or HIGH).
 5. **Show**: a menu to see the packets, the alerts, search, statistics, and save a report.
 
-## How to run it (step by step)
+## The window app (easiest way)
+
+NETGUARD also exists as a real Windows application, with buttons and tables.
+
+**Open it in 2 steps:**
+
+1. In the `netguard` folder, **double-click `build_app.bat`**.
+   It builds `NETGUARD.exe` (takes about 10 seconds) and opens it.
+2. Next time, just **double-click `NETGUARD.exe`**.
+   (Tip: right-click `NETGUARD.exe` → *Show more options* → *Send to* → *Desktop (create shortcut)*.)
+
+**What you see:**
+
+| Part of the window | What it does |
+|--------------------|--------------|
+| **Open text file...** | Load a `.txt` packet file (try `data/test1.txt`) |
+| **Open Wireshark file...** | Load a `.pcap` / `.pcapng` file (try `data/sample.pcap`). You can also **drag a file** onto the window |
+| **Simulation** | Make 60 seconds of fake traffic, with or without attacks |
+| **Save report...** | Save everything in a text file, and open it |
+| **Save as .pcap...** | Save the packets so Wireshark can open them |
+| **Network card + Start live capture** | Watch your real network for some seconds. Your Wi-Fi card is chosen for you |
+| Tab **Alerts** | The attacks found. Red = HIGH, orange = MEDIUM |
+| Tab **Packets** | Every packet, in a table |
+| Tab **Statistics** | Protocols in %, top 5 IPs, top 5 ports |
+| Tab **Search** | Search by IP (sequential, binary or hash table), by port, or by protocol, and **Compare speed** |
+| Tab **Settings** | Change the limits and the time window, then **Apply** |
+
+The window app uses exactly the same C code as the terminal version (the files in `src/`).
+Only the "Face" is different: it is in `gui/netguard_gui.c` and uses the Windows API (`windows.h`),
+which comes with gcc, so there is nothing to install.
+
+If live capture says it can't open the card: close NETGUARD, right-click `NETGUARD.exe` → **Run as administrator**.
+
+## The terminal version: how to run it (step by step)
 
 You need **gcc** (on Windows: MSYS2 or MinGW).
 
@@ -133,7 +166,7 @@ Choice `4` in the search menu measures the real time of each method.
 | Person 1 | **Eyes** | Get packets: text files, Wireshark files, live capture. Read the raw bytes (Ethernet → IP → TCP/UDP/ICMP). | `src/capture.c`, `src/live.c` |
 | Person 2 | **Brain** | Detection rules with time windows, anomalies, and the simulation. | `src/detection.c`, `src/simulation.c` |
 | Person 3 | **Memory** | Growing array of packets, linked list of alerts, hash table, the 3 searches. | `src/storage.c`, `src/search.c` |
-| Person 4 | **Face** | Menu, display, settings, statistics, report. | `src/display.c`, `src/stats.c` |
+| Person 4 | **Face** | Menu, display, settings, statistics, report, and the window app. | `src/display.c`, `src/stats.c`, `gui/netguard_gui.c` |
 
 - `src/main.c` is the starting point.
 - `include/netguard.h` is the "map": all the structures and the list of every function.
@@ -152,7 +185,7 @@ gcc -DNETGUARD_TEST src/*.c tests/test_netguard.c -o run_tests
 ```
 
 You should see `28 passed, 0 failed`. Run them after every change.
-(If you have `make`: `make` builds the program, `make test` runs the tests.)
+(If you have `make`: `make` builds the terminal program, `make app` the window app, `make test` runs the tests.)
 
 ## Working together
 
@@ -164,6 +197,8 @@ New to Git? Read [GUIDE.md](GUIDE.md): pull → code → commit → push.
 netguard/
 ├── include/netguard.h   shared structures and functions
 ├── src/                 the code (2 files per person + main.c)
+├── gui/                 the window app (netguard_gui.c + icon and settings for Windows)
+├── build_app.bat        double-click to build and open NETGUARD.exe
 ├── tests/               automatic tests
 ├── data/test1.txt       sample traffic as text (6 attacks)
 ├── data/sample.pcap     the same traffic as a Wireshark file

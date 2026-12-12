@@ -3,6 +3,16 @@
 A simple network intrusion detection system, written in C.
 SUP'COM project, "Atelier de programmation C".
 
+## Download (Windows)
+
+**[⬇ Download NETGUARD for Windows](https://github.com/rahmagrati/netguard/releases/latest/download/NETGUARD-v1.0-windows.zip)**
+
+1. Unzip the file.
+2. Double-click `NETGUARD.exe`. If Windows says "Windows protected your PC", click **More info → Run anyway** (the app is new and not signed, that's normal for a student project).
+3. Click **Open Wireshark file...** and pick `examples/sample.pcap` to see 6 attacks detected.
+
+Live capture also needs [Wireshark](https://www.wireshark.org) (or [Npcap](https://npcap.com)) installed.
+
 ## What does it do?
 
 NETGUARD is like a security guard at the door of your computer.

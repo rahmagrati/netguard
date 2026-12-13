@@ -1,5 +1,5 @@
 /*
- * stats.c  -  Person 4 "Face" (part 2)
+ * stats.c  -  Part 4 "Face" (part 2)
  *
  * Job: the numbers (statistics) and the report file.
  *

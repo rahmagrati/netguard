@@ -1,5 +1,5 @@
 /*
- * simulation.c  -  Person 2 "Brain" (part 2)
+ * simulation.c  -  Part 2 "Brain" (part 2)
  *
  * Job: make FAKE traffic, so we can test the Brain without a network.
  *

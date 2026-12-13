@@ -1,5 +1,5 @@
 /*
- * capture.c  -  Person 1 "Eyes"
+ * capture.c  -  Part 1 "Eyes"
  *
  * Job: get packets into the program.
  *   - load_text_file : our own simple text format (easy to write by hand)

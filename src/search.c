@@ -1,5 +1,5 @@
 /*
- * search.c  -  Person 3 "Memory" (part 2)
+ * search.c  -  Part 3 "Memory" (part 2)
  *
  * Job: find packets quickly. We search the packets SENT by one IP
  * in 3 different ways, to compare them:

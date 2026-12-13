@@ -1,5 +1,5 @@
 /*
- * live.c  -  Person 1 "Eyes" (part 2)
+ * live.c  -  Part 1 "Eyes" (part 2)
  *
  * Job: watch the network card LIVE, like Wireshark does.
  *

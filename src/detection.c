@@ -1,5 +1,5 @@
 /*
- * detection.c  -  Person 2 "Brain"
+ * detection.c  -  Part 2 "Brain"
  *
  * Job: look at each packet and decide if something is suspicious.
  *

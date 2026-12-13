@@ -3,7 +3,7 @@
  *
  * Every .c file includes this file. It contains:
  *   1. the structures everyone uses (Packet, Alert, lists, settings...)
- *   2. the list of every function, grouped by person
+ *   2. the list of every function, grouped by part
  *
  * Read this file first: it is the "map" of the whole project.
  */
@@ -115,7 +115,7 @@ typedef struct {
 /*  2. THE FUNCTIONS                                                  */
 /* ================================================================== */
 
-/* ---------------- Person 1 "Eyes" - capture.c ---------------- */
+/* ---------------- Part 1 "Eyes" - capture.c ---------------- */
 /* Each loader ADDS packets to the list and returns how many it read
    (or -1 if the file can't be opened / is not the right kind). */
 int  load_text_file(const char *filename, PacketList *list);
@@ -127,22 +127,22 @@ int  parse_frame(const unsigned char *data, int caplen, int wirelen,
 void flags_to_text(int flags, char *out);    /* FLAG_SYN|FLAG_ACK -> "SYN+ACK" */
 int  text_to_flags(const char *text);         /* "SYN+ACK" -> FLAG_SYN|FLAG_ACK */
 
-/* ---------------- Person 1 "Eyes" - live.c ---------------- */
+/* ---------------- Part 1 "Eyes" - live.c ---------------- */
 int  live_list_interfaces(void);              /* prints them, returns how many (-1 = no Npcap) */
 int  live_capture(App *app, int interface_number, int seconds);
 int  live_get_interfaces(char names[][128], int max);   /* for the window app */
 
-/* ---------------- Person 2 "Brain" - detection.c ---------------- */
+/* ---------------- Part 2 "Brain" - detection.c ---------------- */
 void   config_default(Config *cfg);
 void   detect_reset(AlertList *alerts);       /* forget everything (also clears alerts) */
 Alert *detect_packet(const Packet *p, const Config *cfg, AlertList *alerts); /* new alert or NULL */
 int    detect_all(const PacketList *packets, const Config *cfg, AlertList *alerts);
 const char *severity_name(Severity s);
 
-/* ---------------- Person 2 "Brain" - simulation.c ---------------- */
+/* ---------------- Part 2 "Brain" - simulation.c ---------------- */
 int  simulate_traffic(PacketList *list, int seconds, int with_attacks);
 
-/* ---------------- Person 3 "Memory" - storage.c ---------------- */
+/* ---------------- Part 3 "Memory" - storage.c ---------------- */
 void   packet_list_init(PacketList *list);
 int    packet_list_add(PacketList *list, const Packet *p);   /* 1 = ok, 0 = no memory */
 void   packet_list_clear(PacketList *list);
@@ -152,7 +152,7 @@ void   alert_list_init(AlertList *list);
 Alert *alert_list_add(AlertList *list, const Alert *a);      /* returns the stored copy */
 void   alert_list_clear(AlertList *list);
 
-/* ---------------- Person 3 "Memory" - search.c ---------------- */
+/* ---------------- Part 3 "Memory" - search.c ---------------- */
 void     index_init(SearchIndex *idx);
 void     index_build(SearchIndex *idx, const PacketList *list);
 void     index_free(SearchIndex *idx);
@@ -165,11 +165,11 @@ int  search_hash(const SearchIndex *idx, const char *ip, int *results);
 int  search_by_port(const PacketList *list, int port, int *results);
 int  search_by_protocol(const PacketList *list, const char *protocol, int *results);
 
-/* ---------------- Person 4 "Face" - stats.c ---------------- */
+/* ---------------- Part 4 "Face" - stats.c ---------------- */
 void print_stats(FILE *out, const App *app);
 int  save_report(const char *filename, const App *app);
 
-/* ---------------- Person 4 "Face" - display.c ---------------- */
+/* ---------------- Part 4 "Face" - display.c ---------------- */
 void print_packet(FILE *out, const Packet *p);
 void print_alert(FILE *out, const Alert *a);
 void run_menu(App *app);

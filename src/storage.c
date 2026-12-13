@@ -1,5 +1,5 @@
 /*
- * storage.c  -  Person 3 "Memory"
+ * storage.c  -  Part 3 "Memory"
  *
  * Job: keep the packets and the alerts.
  *

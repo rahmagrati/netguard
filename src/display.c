@@ -1,5 +1,5 @@
 /*
- * display.c  -  Person 4 "Face"
+ * display.c  -  Part 4 "Face"
  *
  * Job: everything the user sees and types: the menu, the lists of
  * packets and alerts, the search screens and the settings.

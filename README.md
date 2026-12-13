@@ -3,6 +3,8 @@
 A simple network intrusion detection system, written in C.
 SUP'COM project, "Atelier de programmation C".
 
+**Team:** Rahma Grati, Rahma Allouche, Eya Ferjani
+
 ## Download (Windows)
 
 **[⬇ Download NETGUARD for Windows](https://github.com/rahmagrati/netguard/releases/latest/download/NETGUARD-v1.0-windows.zip)**
@@ -169,14 +171,16 @@ We look for all packets sent by one IP:
 
 Choice `4` in the search menu measures the real time of each method.
 
-## The 4 roles (who owns which files)
+## How the code is organized
 
-| Person | Nickname | Job | Files |
-|--------|----------|-----|-------|
-| Person 1 | **Eyes** | Get packets: text files, Wireshark files, live capture. Read the raw bytes (Ethernet → IP → TCP/UDP/ICMP). | `src/capture.c`, `src/live.c` |
-| Person 2 | **Brain** | Detection rules with time windows, anomalies, and the simulation. | `src/detection.c`, `src/simulation.c` |
-| Person 3 | **Memory** | Growing array of packets, linked list of alerts, hash table, the 3 searches. | `src/storage.c`, `src/search.c` |
-| Person 4 | **Face** | Menu, display, settings, statistics, report, and the window app. | `src/display.c`, `src/stats.c`, `gui/netguard_gui.c` |
+The program has 4 parts:
+
+| Part | What it does | Files |
+|------|--------------|-------|
+| **Eyes** | Get packets: text files, Wireshark files, live capture. Read the raw bytes (Ethernet → IP → TCP/UDP/ICMP). | `src/capture.c`, `src/live.c` |
+| **Brain** | Detection rules with time windows, anomalies, and the simulation. | `src/detection.c`, `src/simulation.c` |
+| **Memory** | Growing array of packets, linked list of alerts, hash table, the 3 searches. | `src/storage.c`, `src/search.c` |
+| **Face** | Menu, display, settings, statistics, report, and the window app. | `src/display.c`, `src/stats.c`, `gui/netguard_gui.c` |
 
 - `src/main.c` is the starting point.
 - `include/netguard.h` is the "map": all the structures and the list of every function.
@@ -206,7 +210,7 @@ New to Git? Read [GUIDE.md](GUIDE.md): pull → code → commit → push.
 ```
 netguard/
 ├── include/netguard.h   shared structures and functions
-├── src/                 the code (2 files per person + main.c)
+├── src/                 the code (2 files per part + main.c)
 ├── gui/                 the window app (netguard_gui.c + icon and settings for Windows)
 ├── build_app.bat        double-click to build and open NETGUARD.exe
 ├── tests/               automatic tests
@@ -218,7 +222,7 @@ netguard/
 
 ## Ideas to go further
 
-- IPv6 support (Person 1).
-- Remember which IPs already attacked and block-list them (Person 2).
-- Search by time range (Person 3).
-- Colors in the terminal, or export the alerts to CSV for Excel (Person 4).
+- IPv6 support.
+- Remember which IPs already attacked and block-list them.
+- Search by time range.
+- Colors in the terminal, or export the alerts to CSV for Excel.

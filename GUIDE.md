@@ -1,6 +1,6 @@
 # How we work together with Git
 
-A short guide for the 4 of us. You only need **5 commands**.
+A short guide for the 3 of us. You only need **5 commands**.
 
 ## First time only (once per computer)
 
@@ -57,8 +57,7 @@ That's it. Repeat this every time you work.
 ## Golden rules
 
 - **Pull before you start, push when you finish.**
-- **Each person works in their own file**:
-  Eyes → `src/capture.c`, Brain → `src/detection.c`, Memory → `src/storage.c`, Face → `src/display.c`.
+- **Avoid changing the same file at the same time.** Tell the others which file you are working on.
   This way we almost never get in each other's way.
 - **Only push code that compiles.** If it doesn't compile, it breaks the project for everyone.
 - **Tell the team before changing `include/netguard.h`**, because everyone uses it.
